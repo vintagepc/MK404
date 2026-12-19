@@ -60,6 +60,10 @@ class Config
 		inline void SetFW2(std::string strName){ m_strSecFW = std::move(strName);}
 		inline const std::string GetFW2(){ return m_strSecFW;}
 
+		// Track the lowest stack pointer and print it at exit?
+		inline void SetStackWatch(bool bVal){ m_bStackWatch = bVal;}
+		inline bool GetStackWatch(){ return m_bStackWatch;}
+
 		// GDB on secondary board
 		inline void SetGDB2(bool bVal){ m_bGDB2 = bVal;}
 		inline const bool GetGDB2(){ return m_bGDB2;}
@@ -73,4 +77,5 @@ class Config
 		std::string m_strSecFW = "MM-control-01.hex";
 		EnabledType::Type_t m_SoftPWM = EnabledType::Type_t::NotSet;
 		bool m_bGDB2 = false;
+		bool m_bStackWatch = false;
 };

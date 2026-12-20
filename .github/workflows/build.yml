@@ -122,7 +122,7 @@ jobs:
     - name: Install packages
       run: |
           brew install --cask xquartz
-          brew trust --formula osx-cross/avr/avr-gcc@9
+          brew trust osx-cross/avr
           brew tap osx-cross/homebrew-avr
           brew install libelf freeglut glew SDL avr-gcc libpng
 

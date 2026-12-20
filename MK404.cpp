@@ -328,6 +328,7 @@ int main(int argc, char *argv[])
 	SwitchArg argTerm("","terminal","Enable an in-UI terminal for interactive scripting (--EXPERIMENTAL!!--)", cmd);
 	SwitchArg argTest("","test","Run it test mode (don't auto-exit due to lack of GL event loop and waiting for the window to close)", cmd);
 	SwitchArg argSkew("","skew-correct","Attempt to correct for fast clock skew of the simulated board", cmd);
+	SwitchArg argStack("","stack-watch","Track the lowest stack pointer of each board's MCU and print it (and the stack bytes used) at exit.", cmd);
 	SwitchArg argSerial("s","serial","Connect a printer's serial port to a PTY instead of printing its output to the console.", cmd);
 	ValueArg<string> argSD("","sdimage","Use the given SD card .img file instead of the default", false ,"", "file:img|bin", cmd);
 	SwitchArg argScriptHelp("","scripthelp", "Prints the available scripting commands for the current printer/context",cmd, false);
@@ -441,6 +442,7 @@ int main(int argc, char *argv[])
 	Config::Get().SetSoftPWM(EnabledType::GetNameToType().at(argSoftPWM.getValue()));
 	Config::Get().SetExtrusionMode(PrintVisualType::GetNameToType().at(argExtrusion.getValue()));
 	Config::Get().SetColourE(argColourE.isSet());
+	Config::Get().SetStackWatch(argStack.isSet());
 	Config::Get().SetFW2(argFW2.getValue());
 	Config::Get().SetGDB2(argGDB2.isSet());
 

@@ -22,6 +22,7 @@
 
 #include "Board.h"
 #include "BasePeripheral.h"  // for BasePeripheral
+#include "Config.h"
 #include "KeyController.h"  // for KeyController
 #include "ScriptHost.h"     // for ScriptHost
 #include "TelemetryHost.h"
@@ -460,6 +461,8 @@ namespace Boards {
 		int state = cpu_Running;
 		auto tNext = m_pAVR->cycle;
 		uint64_t uiIdle = 10000, uiLost = 0;
+		const bool bStackWatch = Config::Get().GetStackWatch();
+		uint16_t uiMinSP = 0xFFFFU;
 		while ((state != cpu_Done) && (state != cpu_Crashed) && !m_bQuit){
 			// Check the timing every 10k cycles, ~10 ms
 			if (m_bCorrectSkew && m_pAVR->cycle>tNext)
@@ -546,6 +549,20 @@ namespace Boards {
 				avr_regbit_set(m_pAVR, m_pAVR->reset_flags.extrf);
 			}
 			state = avr_run(m_pAVR);
+			if (bStackWatch)
+			{
+				uint16_t uiSP = m_pAVR->data[R_SPL] | (m_pAVR->data[R_SPH] << 8U);
+				// SP is outside SRAM until the firmware sets it up (and in RJMP-to-0 resets)
+				if (uiSP > m_pAVR->ioend && uiSP <= m_pAVR->ramend && uiSP < uiMinSP)
+				{
+					uiMinSP = uiSP;
+				}
+			}
+		}
+		if (bStackWatch && uiMinSP <= m_pAVR->ramend)
+		{
+			std::cout << m_wiring.GetMCUName() << " lowest SP: 0x" << std::hex << uiMinSP << std::dec
+				<< " (" << (m_pAVR->ramend - uiMinSP) << " bytes of stack used)\n";
 		}
 		std::cout << m_wiring.GetMCUName() << "finished (" << state << ").\n";
 		avr_terminate(m_pAVR);

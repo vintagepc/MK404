@@ -136,6 +136,8 @@ void HD44780GL::GenerateCharQuads()
 	}
 	glGenBuffers(1, &m_bgVtxBuffer);
 	glBindBuffer(GL_ARRAY_BUFFER, m_bgVtxBuffer);
+	// Supporess clang false positive
+	// NOLINTNEXTLINE
 	glBufferData(GL_ARRAY_BUFFER, vRects.size() * sizeof(float), &vRects.at(0),	GL_STATIC_DRAW);
 }
 

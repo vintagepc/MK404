@@ -23,6 +23,7 @@
 
 #include "EnabledType.h"
 #include "PrintVisualType.h"
+#include <cstdint>  // for uint8_t
 
 class Config
 {

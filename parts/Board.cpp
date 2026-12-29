@@ -463,6 +463,7 @@ namespace Boards {
 		uint64_t uiIdle = 10000, uiLost = 0;
 		const bool bStackWatch = Config::Get().GetStackWatch();
 		uint16_t uiMinSP = 0xFFFFU;
+		uint8_t uiSPSplit = 0;
 		while ((state != cpu_Done) && (state != cpu_Crashed) && !m_bQuit){
 			// Check the timing every 10k cycles, ~10 ms
 			if (m_bCorrectSkew && m_pAVR->cycle>tNext)
@@ -548,8 +549,25 @@ namespace Boards {
 				avr_reset(m_pAVR);
 				avr_regbit_set(m_pAVR, m_pAVR->reset_flags.extrf);
 			}
-			state = avr_run(m_pAVR);
 			if (bStackWatch)
+			{
+				// SP is written as OUT SPH, (OUT SREG,) OUT SPL: until the second half is written it can be up to 256 bytes off
+				const uint16_t uiOp = (m_pAVR->flash[m_pAVR->pc] | (m_pAVR->flash[m_pAVR->pc + 1U] << 8U)) & 0xFE0FU;
+				if (uiOp == 0xBE0EU) // OUT SPH
+				{
+					uiSPSplit = 2;
+				}
+				else if (uiOp == 0xBE0DU) // OUT SPL
+				{
+					uiSPSplit = 0;
+				}
+				else if (uiSPSplit)
+				{
+					uiSPSplit--;
+				}
+			}
+			state = avr_run(m_pAVR);
+			if (bStackWatch && !uiSPSplit)
 			{
 				uint16_t uiSP = m_pAVR->data[R_SPL] | (m_pAVR->data[R_SPH] << 8U);
 				// SP is outside SRAM until the firmware sets it up (and in RJMP-to-0 resets)

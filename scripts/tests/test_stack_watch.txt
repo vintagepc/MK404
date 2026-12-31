@@ -1,0 +1,5 @@
+# Used with extra_StackWatch.c; the result is printed at exit.
+ScriptHost::SetTimeoutMs(500)
+ScriptHost::SetQuitOnTimeout(1)
+Board::WaitMs(5)
+Board::Quit()
